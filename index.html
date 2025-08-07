@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Comedic Periodic Table</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        body {
+            transition: background-color 0.5s, color 0.5s;
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Black Theme */
+        body.theme-black {
+            background-color: #121212;
+            color: #e0e0e0;
+        }
+        body.theme-black .navbar,
+        body.theme-black .footer,
+        body.theme-black .modal-content,
+        body.theme-black #periodicTable,
+        body.theme-black .element {
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+            border-color: #333;
+        }
+        body.theme-black .navbar-brand,
+        body.theme-black .nav-link,
+        body.theme-black .btn-theme-toggle {
+            color: #e0e0e0;
+        }
+        body.theme-black .form-control {
+            background-color: #333;
+            color: #e0e0e0;
+            border-color: #555;
+        }
+        body.theme-black .form-control::placeholder {
+            color: #888;
+        }
+
+        /* Dark Red Theme */
+        body.theme-red {
+            background-color: #3d0000;
+            color: #f7f7f7;
+        }
+        body.theme-red .navbar,
+        body.theme-red .footer,
+        body.theme-red .modal-content,
+        body.theme-red #periodicTable,
+        body.theme-red .element {
+            background-color: #5c0000;
+            color: #f7f7f7;
+            border-color: #8f0000;
+        }
+        body.theme-red .navbar-brand,
+        body.theme-red .nav-link,
+        body.theme-red .btn-theme-toggle {
+            color: #f7f7f7;
+        }
+        body.theme-red .form-control {
+            background-color: #8f0000;
+            color: #f7f7f7;
+            border-color: #b00000;
+        }
+        body.theme-red .form-control::placeholder {
+            color: #d00000;
+        }
+        
+        .element {
+            cursor: pointer;
+            text-align: center;
+            border-radius: 8px;
+            padding: 4px;
+            margin: 1px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .element:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+        }
+
+        .element-symbol {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .element-name {
+            font-size: 0.65rem;
+            line-height: 1;
+            display: block;
+        }
+        
+        .element-number {
+            font-size: 0.6rem;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+        }
+        
+        @media (min-width: 768px) {
+            .element {
+                padding: 8px;
+                margin: 2px;
+            }
+            .element-symbol {
+                font-size: 2rem;
+            }
+            .element-name {
+                font-size: 0.8rem;
+            }
+            .element-number {
+                font-size: 0.7rem;
+            }
+        }
+
+        .modal-header, .modal-body, .modal-footer {
+            border: none;
+        }
+        
+        #atom-container {
+            width: 100%;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2rem;
+            background: rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        @media (max-width: 768px) {
+            #atom-container {
+                height: 300px;
+            }
+        }
+
+        .social-icon {
+            font-size: 1.5rem;
+            margin: 0 10px;
+            color: #fff;
+            transition: color 0.3s;
+        }
+
+        .social-icon:hover {
+            color: #ccc;
+        }
+
+        /* Bootstrap overrides for better theme integration */
+        .navbar-brand, .nav-link {
+            transition: color 0.5s;
+        }
+        .modal-content {
+            border-radius: 12px;
+        }
+
+        .periodic-table-grid {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 2px;
+        }
+        
+        .sub-table {
+            grid-column: 4 / span 14;
+            display: grid;
+            grid-template-columns: repeat(14, 1fr);
+            gap: 2px;
+        }
+    </style>
+</head>
+<body class="theme-black">
+
+    <!-- Navbar Section -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="https://placehold.co/40x40/FF0000/fff?text=P" alt="Logo" class="me-2 rounded-circle">
+                Comedic Periodic Table
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">About</a>
+                    </li>
+                </ul>
+                <button id="themeToggle" class="btn btn-theme-toggle">
+                    <i class="bi bi-moon-fill"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-5 flex-grow-1">
+        <h1 class="text-center mb-4">The Comedic Periodic Table</h1>
+        <p class="text-center lead mb-5">Click on an element to unlock its hilarious personality and see its 3D atomic structure!</p>
+
+        <!-- Periodic Table Grid -->
+        <div id="periodicTable" class="p-3 rounded shadow-lg periodic-table-grid">
+            <!-- Elements will be injected here by JavaScript -->
+        </div>
+
+        <!-- 3D Atom Visualization Container -->
+        <div class="d-flex flex-column align-items-center mt-5">
+            <h2 class="text-center mb-3" id="atom-header">Select an Element...</h2>
+            <div id="atom-container"></div>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="footer py-4 mt-auto">
+        <div class="container text-center">
+            <p>&copy; 2024 Comedic Chemistry. All rights reserved.</p>
+            <div class="d-flex justify-content-center">
+                <a href="https://twitter.com" target="_blank" class="social-icon"><i class="bi bi-twitter-x"></i></a>
+                <a href="https://facebook.com" target="_blank" class="social-icon"><i class="bi bi-facebook"></i></a>
+                <a href="https://instagram.com" target="_blank" class="social-icon"><i class="bi bi-instagram"></i></a>
+                <a href="https://linkedin.com" target="_blank" class="social-icon"><i class="bi bi-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Modal for Element Details -->
+    <div class="modal fade" id="elementModal" tabindex="-1" aria-labelledby="elementModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="elementModalLabel"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="elementDetails">
+                    <!-- Element details will be injected here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Main Application Script -->
+    <script>
+        // Data for all 118 elements
+        const elementsData = [
+            // Row 1
+            { name: 'Hydrogen', symbol: 'H', number: 1, group: 'nonmetal', funFact: "The OG element. It's everywhere, yet so lonely. The universe's first emo kid.", aufbau: "1s¹", ionization: "13.6 eV", affinity: "0.754 eV", hybridization: "Depends on its mood (and who it's dating).", radius: "25 pm", bonds: "Forms a single handshake (sigma bond) with others. A firm, but shy, handshake." },
+            { name: 'Helium', symbol: 'He', number: 2, group: 'noble-gas', funFact: "The ultimate introvert. Has no friends and doesn't want any. Literally a 'noble' gas.", aufbau: "1s²", ionization: "24.59 eV", affinity: "-0.52 eV", hybridization: "None. It's a lone wolf. A lone noble gas wolf.", radius: "31 pm", bonds: "Zero handshakes. Doesn't even make eye contact with other atoms." },
+            // Row 2
+            { name: 'Lithium', symbol: 'Li', number: 3, group: 'alkali-metal', funFact: "The lightweight champion of the alkali metals. Always eager to give away an electron to make a new friend.", aufbau: "1s² 2s¹", ionization: "5.39 eV", affinity: "0.62 eV", hybridization: "Typically sp", radius: "152 pm", bonds: "Forms one solid sigma bond. A classic, reliable friend." },
+            { name: 'Beryllium', symbol: 'Be', number: 4, group: 'alkaline-earth-metal', funFact: "Tough guy, but has a softer side. Often found in emeralds, which makes it feel fancy.", aufbau: "1s² 2s²", ionization: "9.32 eV", affinity: "-0.52 eV", hybridization: "Typically sp", radius: "112 pm", bonds: "Two strong sigma bonds. A reliable partner in a duet." },
+            { name: 'Boron', symbol: 'B', number: 5, group: 'metalloid', funFact: "A bit of a chameleon. Can act like a metal or a nonmetal. Doesn't like to commit.", aufbau: "1s² 2s² 2p¹", ionization: "8.3 eV", affinity: "0.28 eV", hybridization: "Typically sp²", radius: "85 pm", bonds: "Can form three sigma bonds. A social butterfly." },
+            { name: 'Carbon', symbol: 'C', number: 6, group: 'nonmetal', funFact: "The life of the party! Can bond with almost anyone and create endless chains. The social networker of the periodic table.", aufbau: "1s² 2s² 2p²", ionization: "11.26 eV", affinity: "1.26 eV", hybridization: "Sp, sp², or sp³", radius: "77 pm", bonds: "Can form up to four sigma bonds. Also loves double and triple handshakes (pi bonds)." },
+            { name: 'Nitrogen', symbol: 'N', number: 7, group: 'nonmetal', funFact: "The cool gas that makes up most of our atmosphere. Also a key ingredient in explosives. Don't mess with it.", aufbau: "1s² 2s² 2p³", ionization: "14.53 eV", affinity: "-0.07 eV", hybridization: "Typically sp³", radius: "75 pm", bonds: "Forms three sigma bonds. Can also form one or two pi bonds with its friends." },
+            { name: 'Oxygen', symbol: 'O', number: 8, group: 'nonmetal', funFact: "Essential for life, but also causes things to rust. A bit of a frenemy. Loves to steal electrons.", aufbau: "1s² 2s² 2p⁴", ionization: "13.62 eV", affinity: "1.47 eV", hybridization: "Typically sp³", radius: "73 pm", bonds: "Forms two sigma bonds and often has two lone pairs. The lone pairs are a little judgey." },
+            { name: 'Fluorine', symbol: 'F', number: 9, group: 'halogen', funFact: "The most electronegative element. Will steal your electron and not even say sorry. A total electron bandit.", aufbau: "1s² 2s² 2p⁵", ionization: "17.42 eV", affinity: "3.40 eV", hybridization: "Typically sp³", radius: "72 pm", bonds: "Forms a single, powerful sigma bond. A handshake you can feel." },
+            { name: 'Neon', symbol: 'Ne', number: 10, group: 'noble-gas', funFact: "A party animal in the sense that it lights up signs, but in reality, it's just a wallflower. Still an introvert like Helium.", aufbau: "1s² 2s² 2p⁶", ionization: "21.56 eV", affinity: "-1.2 eV", hybridization: "None", radius: "69 pm", bonds: "None. Zero handshakes. Just sits there and glows." },
+            // Row 3
+            { name: 'Sodium', symbol: 'Na', number: 11, group: 'alkali-metal', funFact: "A soft, reactive metal that explodes in water. It's not a fan of baths.", aufbau: "[Ne] 3s¹", ionization: "5.14 eV", affinity: "0.548 eV", hybridization: "Typically ionic.", radius: "186 pm", bonds: "Gives up its electron to form an ionic bond. 'You keep it, I'll be fine.'"},
+            { name: 'Magnesium', symbol: 'Mg', number: 12, group: 'alkaline-earth-metal', funFact: "Lighter than dirt, but a tough cookie. Likes to get involved in reactions and make things happen.", aufbau: "[Ne] 3s²", ionization: "7.65 eV", affinity: "-0.22 eV", hybridization: "Typically sp", radius: "160 pm", bonds: "Forms two reliable sigma bonds with anyone willing to accept its two electrons."},
+            { name: 'Aluminum', symbol: 'Al', number: 13, group: 'post-transition-metal', funFact: "Everyone's favorite foil, but also a key component in airplanes. It's a high-flyer.", aufbau: "[Ne] 3s² 3p¹", ionization: "5.98 eV", affinity: "0.43 eV", hybridization: "sp²", radius: "143 pm", bonds: "Three sigma bonds, usually, but can be a bit of a show-off." },
+            { name: 'Silicon', symbol: 'Si', number: 14, group: 'metalloid', funFact: "The building block of all computers. Without it, your phone would just be a fancy paperweight.", aufbau: "[Ne] 3s² 3p²", ionization: "8.15 eV", affinity: "1.39 eV", hybridization: "sp³", radius: "117 pm", bonds: "Four sigma bonds. The true foundation of the digital world."},
+            { name: 'Phosphorus', symbol: 'P', number: 15, group: 'nonmetal', funFact: "The essential element for bones and DNA. It's the brains and the bones of the operation.", aufbau: "[Ne] 3s² 3p³", ionization: "10.49 eV", affinity: "0.74 eV", hybridization: "sp³", radius: "110 pm", bonds: "Three sigma bonds and a lot of potential energy."},
+            { name: 'Sulfur', symbol: 'S', number: 16, group: 'nonmetal', funFact: "Smells like rotten eggs, but is super important for life. A bit of a bad boy with a heart of gold.", aufbau: "[Ne] 3s² 3p⁴", ionization: "10.36 eV", affinity: "2.08 eV", hybridization: "sp³", radius: "104 pm", bonds: "Forms two sigma bonds and has two lone pairs. It's a bit of a loner."},
+            { name: 'Chlorine', symbol: 'Cl', number: 17, group: 'halogen', funFact: "Likes to hang out in swimming pools and make your eyes red. A bit of a toxic personality.", aufbau: "[Ne] 3s² 3p⁵", ionization: "12.97 eV", affinity: "3.61 eV", hybridization: "Sp³", radius: "100 pm", bonds: "One strong sigma bond. It's a committed single-bond partner."},
+            { name: 'Argon', symbol: 'Ar', number: 18, group: 'noble-gas', funFact: "The shy cousin of Neon. It just sits in the corner and doesn't talk to anyone. Inert is its middle name.", aufbau: "[Ne] 3s² 3p⁶", ionization: "15.76 eV", affinity: "-0.96 eV", hybridization: "None", radius: "98 pm", bonds: "Zero bonds. It's just happy being alone."},
+            // Row 4
+            { name: 'Potassium', symbol: 'K', number: 19, group: 'alkali-metal', funFact: "Crucial for your nerves and a good banana buddy. It's a real smooth operator in biological systems.", aufbau: "[Ar] 4s¹", ionization: "4.34 eV", affinity: "0.50 eV", hybridization: "Ionic", radius: "227 pm", bonds: "Quickly gives up its outermost electron for an ionic bond."},
+            { name: 'Calcium', symbol: 'Ca', number: 20, group: 'alkaline-earth-metal', funFact: "Makes your bones strong, and is found in milk. It's the ultimate 'Got Milk?' poster boy.", aufbau: "[Ar] 4s²", ionization: "6.11 eV", affinity: "0.024 eV", hybridization: "sp", radius: "197 pm", bonds: "Forms two sigma bonds and is a core component of many structures."},
+            { name: 'Scandium', symbol: 'Sc', number: 21, group: 'transition-metal', funFact: "The first transition metal, and a bit of a hipster about it. Often found in obscure sports equipment.", aufbau: "[Ar] 4s² 3d¹", ionization: "6.56 eV", affinity: "0.188 eV", hybridization: "Complex", radius: "162 pm", bonds: "A versatile element, willing to bond in many ways."},
+            { name: 'Titanium', symbol: 'Ti', number: 22, group: 'transition-metal', funFact: "Stronger than steel but light as a feather. The superhero of the transition metals.", aufbau: "[Ar] 4s² 3d²", ionization: "6.83 eV", affinity: "0.08 eV", hybridization: "Complex", radius: "147 pm", bonds: "Strong and dependable bonds. The 'rock' of many alloys."},
+            { name: 'Vanadium', symbol: 'V', number: 23, group: 'transition-metal', funFact: "A total team player, often found in steel to make it tougher. Not a fan of the limelight.", aufbau: "[Ar] 4s² 3d³", ionization: "6.74 eV", affinity: "0.52 eV", hybridization: "Complex", radius: "134 pm", bonds: "A bit of a chameleon in bonding, depends on who it's with."},
+            { name: 'Chromium', symbol: 'Cr', number: 24, group: 'transition-metal', funFact: "Makes things shiny and rust-resistant. The most stylish transition metal.", aufbau: "[Ar] 4s¹ 3d⁵", ionization: "6.76 eV", affinity: "0.676 eV", hybridization: "Complex", radius: "128 pm", bonds: "Multiple bonding possibilities. It's a real poly-chromatic character."},
+            { name: 'Manganese', symbol: 'Mn', number: 25, group: 'transition-metal', funFact: "Important for photosynthesis and a key ingredient in batteries. A real source of energy.", aufbau: "[Ar] 4s² 3d⁵", ionization: "7.43 eV", affinity: "-0.2 eV", hybridization: "Complex", radius: "127 pm", bonds: "Willing to bond, but prefers to be stable. A bit of a homebody."},
+            { name: 'Iron', symbol: 'Fe', number: 26, group: 'transition-metal', funFact: "A metal that's literally in your blood. Also rusts easily, so it's a bit high-maintenance.", aufbau: "[Ar] 4s² 3d⁶", ionization: "7.9 eV", affinity: "0.15 eV", hybridization: "Complex", radius: "126 pm", bonds: "Forms a lot of different kinds of bonds, depending on the situation. It's versatile."},
+            { name: 'Cobalt', symbol: 'Co', number: 27, group: 'transition-metal', funFact: "A beautiful blue color, often found in pigments and batteries. The art student of the transition metals.", aufbau: "[Ar] 4s² 3d⁷", ionization: "7.86 eV", affinity: "0.66 eV", hybridization: "Complex", radius: "125 pm", bonds: "Forms strong metallic bonds. A true team player."},
+            { name: 'Nickel', symbol: 'Ni', number: 28, group: 'transition-metal', funFact: "A key component in coins and corrosion-resistant alloys. It's all about durability and value.", aufbau: "[Ar] 4s² 3d⁸", ionization: "7.64 eV", affinity: "1.15 eV", hybridization: "Complex", radius: "124 pm", bonds: "Forms a lot of different bonds, from ionic to metallic. Very adaptable."},
+            { name: 'Copper', symbol: 'Cu', number: 29, group: 'transition-metal', funFact: "The conductor of electricity and a favorite for plumbing. It's a real 'flow' artist.", aufbau: "[Ar] 4s¹ 3d¹⁰", ionization: "7.73 eV", affinity: "1.23 eV", hybridization: "Complex", radius: "128 pm", bonds: "Willing to make bonds, but also happy to be a lone piece of wire."},
+            { name: 'Zinc', symbol: 'Zn', number: 30, group: 'transition-metal', funFact: "Protects steel from rusting. The bodyguards of the metal world.", aufbau: "[Ar] 4s² 3d¹⁰", ionization: "9.39 eV", affinity: "-0.48 eV", hybridization: "sp³", radius: "134 pm", bonds: "Forms a lot of bonds, but is happy to keep its electrons."},
+            { name: 'Gallium', symbol: 'Ga', number: 31, group: 'post-transition-metal', funFact: "A metal that melts in your hand. Perfect for pranks, but maybe don't try to eat it.", aufbau: "[Ar] 4s² 3d¹⁰ 4p¹", ionization: "5.99 eV", affinity: "0.3 eV", hybridization: "sp³", radius: "135 pm", bonds: "Forms three bonds, often in a tetrahedral arrangement."},
+            { name: 'Germanium', symbol: 'Ge', number: 32, group: 'metalloid', funFact: "A semiconductor that's often overlooked in favor of Silicon. It's the quiet achiever.", aufbau: "[Ar] 4s² 3d¹⁰ 4p²", ionization: "7.90 eV", affinity: "1.23 eV", hybridization: "sp³", radius: "125 pm", bonds: "Four sigma bonds, forming a diamond-like structure."},
+            { name: 'Arsenic', symbol: 'As', number: 33, group: 'metalloid', funFact: "A poison with a bad reputation, but also a vital part of some semiconductors. It's a complex character.", aufbau: "[Ar] 4s² 3d¹⁰ 4p³", ionization: "9.81 eV", affinity: "0.8 eV", hybridization: "sp³", radius: "114 pm", bonds: "Forms three sigma bonds with other atoms, and has a lone pair of electrons."},
+            { name: 'Selenium', symbol: 'Se', number: 34, group: 'nonmetal', funFact: "Often found in dietary supplements, but too much of it is toxic. It's all about balance.", aufbau: "[Ar] 4s² 3d¹⁰ 4p⁴", ionization: "9.75 eV", affinity: "2.02 eV", hybridization: "sp³", radius: "103 pm", bonds: "Forms two sigma bonds and has two lone pairs."},
+            { name: 'Bromine', symbol: 'Br', number: 35, group: 'halogen', funFact: "The only liquid nonmetal at room temperature. It's a bit of a diva.", aufbau: "[Ar] 4s² 3d¹⁰ 4p⁵", ionization: "11.81 eV", affinity: "3.36 eV", hybridization: "sp³", radius: "94 pm", bonds: "Forms one sigma bond, and is a committed electron-taker."},
+            { name: 'Krypton', symbol: 'Kr', number: 36, group: 'noble-gas', funFact: "Named after the Greek word for 'hidden', which is fitting because it's so unreactive. It's a total recluse.", aufbau: "[Ar] 4s² 3d¹⁰ 4p⁶", ionization: "14.0 eV", affinity: "-0.6 eV", hybridization: "None", radius: "88 pm", bonds: "No bonds. Not interested in forming any connections."},
+            // Row 5
+            { name: 'Rubidium', symbol: 'Rb', number: 37, group: 'alkali-metal', funFact: "More reactive than potassium and sodium. It's a bit of an attention-seeker, prone to explosive reactions.", aufbau: "[Kr] 5s¹", ionization: "4.18 eV", affinity: "0.49 eV", hybridization: "Ionic", radius: "248 pm", bonds: "Gives up its electron without a second thought."},
+            { name: 'Strontium', symbol: 'Sr', number: 38, group: 'alkaline-earth-metal', funFact: "Used in fireworks to create a beautiful red color. It's the showman of the periodic table.", aufbau: "[Kr] 5s²", ionization: "5.70 eV", affinity: "0.05 eV", hybridization: "sp", radius: "215 pm", bonds: "Forms two sigma bonds, a solid and reliable partner."},
+            { name: 'Yttrium', symbol: 'Y', number: 39, group: 'transition-metal', funFact: "Named after a village in Sweden, which is a bit random. Very useful for superconductors.", aufbau: "[Kr] 5s² 4d¹", ionization: "6.38 eV", affinity: "0.31 eV", hybridization: "Complex", radius: "180 pm", bonds: "A flexible and adaptable partner in many reactions."},
+            { name: 'Zirconium', symbol: 'Zr', number: 40, group: 'transition-metal', funFact: "Highly resistant to corrosion, often used in nuclear reactors. It's very low-maintenance.", aufbau: "[Kr] 5s² 4d²", ionization: "6.63 eV", affinity: "0.43 eV", hybridization: "Complex", radius: "160 pm", bonds: "Forms strong, durable bonds that can withstand a lot of heat."},
+            { name: 'Niobium', symbol: 'Nb', number: 41, group: 'transition-metal', funFact: "Used in superconductors and jet engines. It's an element that loves a fast-paced life.", aufbau: "[Kr] 5s¹ 4d⁴", ionization: "6.76 eV", affinity: "0.89 eV", hybridization: "Complex", radius: "146 pm", bonds: "A versatile element with many bonding possibilities."},
+            { name: 'Molybdenum', symbol: 'Mo', number: 42, group: 'transition-metal', funFact: "An essential trace element in plants and animals. It's a bit of a background character, but a crucial one.", aufbau: "[Kr] 5s¹ 4d⁵", ionization: "7.09 eV", affinity: "0.74 eV", hybridization: "Complex", radius: "139 pm", bonds: "Forms multiple bonds and is very stable."},
+            { name: 'Technetium', symbol: 'Tc', number: 43, group: 'transition-metal', funFact: "The first synthetically produced element. It's a lab creation and very radioactive.", aufbau: "[Kr] 5s² 4d⁵", ionization: "7.28 eV", affinity: "0.55 eV", hybridization: "Complex", radius: "136 pm", bonds: "A very unstable bond, it's always looking for a way to break up."},
+            { name: 'Ruthenium', symbol: 'Ru', number: 44, group: 'transition-metal', funFact: "One of the rarest elements. It's a total snob, and very hard to find.", aufbau: "[Kr] 5s¹ 4d⁷", ionization: "7.37 eV", affinity: "1.05 eV", hybridization: "Complex", radius: "134 pm", bonds: "Forms strong, stable bonds with other noble metals."},
+            { name: 'Rhodium', symbol: 'Rh', number: 45, group: 'transition-metal', funFact: "An extremely rare, valuable, and corrosion-resistant metal. It's the fancy one of the transition metals.", aufbau: "[Kr] 5s¹ 4d⁸", ionization: "7.46 eV", affinity: "1.14 eV", hybridization: "Complex", radius: "134 pm", bonds: "A high-maintenance element, but a good one to have on your side."},
+            { name: 'Palladium', symbol: 'Pd', number: 46, group: 'transition-metal', funFact: "Can absorb up to 900 times its own volume in hydrogen. It's a total sponge.", aufbau: "[Kr] 4d¹⁰", ionization: "8.34 eV", affinity: "0.56 eV", hybridization: "Complex", radius: "137 pm", bonds: "A very strong and stable element, willing to bond in many ways."},
+            { name: 'Silver', symbol: 'Ag', number: 47, group: 'transition-metal', funFact: "A valuable metal that's a great conductor. It's also a bit of a germaphobe, as it's antibacterial.", aufbau: "[Kr] 5s¹ 4d¹⁰", ionization: "7.58 eV", affinity: "1.30 eV", hybridization: "Complex", radius: "144 pm", bonds: "A very versatile element, can be a team player or a lone wolf."},
+            { name: 'Cadmium', symbol: 'Cd', number: 48, group: 'transition-metal', funFact: "A toxic heavy metal, but also used in batteries. It's a bit of a Jekyll and Hyde.", aufbau: "[Kr] 5s² 4d¹⁰", ionization: "8.99 eV", affinity: "-0.33 eV", hybridization: "sp", radius: "152 pm", bonds: "Forms two bonds, but a bit of a loner."},
+            { name: 'Indium', symbol: 'In', number: 49, group: 'post-transition-metal', funFact: "A very soft metal, often used to make other metals stronger. It's a team player.", aufbau: "[Kr] 5s² 4d¹⁰ 5p¹", ionization: "5.79 eV", affinity: "0.3 eV", hybridization: "sp²", radius: "167 pm", bonds: "Forms three bonds, often in a trigonal planar arrangement."},
+            { name: 'Tin', symbol: 'Sn', number: 50, group: 'post-transition-metal', funFact: "A shiny metal that's used to coat other metals. It's a real 'cover-up' artist.", aufbau: "[Kr] 5s² 4d¹⁰ 5p²", ionization: "7.34 eV", affinity: "1.11 eV", hybridization: "sp³", radius: "158 pm", bonds: "Four bonds, forming a diamond-like structure."},
+            { name: 'Antimony', symbol: 'Sb', number: 51, group: 'metalloid', funFact: "A toxic element that's used to make other metals harder. It's the tough love of the periodic table.", aufbau: "[Kr] 5s² 4d¹⁰ 5p³", ionization: "8.64 eV", affinity: "1.07 eV", hybridization: "sp³", radius: "139 pm", bonds: "Forms three bonds, but can be a bit of a loner."},
+            { name: 'Tellurium', symbol: 'Te', number: 52, group: 'metalloid', funFact: "Can be found in computer chips and solar cells. It's a bit of a nerd, but a useful one.", aufbau: "[Kr] 5s² 4d¹⁰ 5p⁴", ionization: "9.01 eV", affinity: "1.97 eV", hybridization: "sp³", radius: "143 pm", bonds: "Forms two sigma bonds and has two lone pairs."},
+            { name: 'Iodine', symbol: 'I', number: 53, group: 'halogen', funFact: "A crucial element for thyroid health. It's a bit of a health nut.", aufbau: "[Kr] 5s² 4d¹⁰ 5p⁵", ionization: "10.45 eV", affinity: "3.06 eV", hybridization: "sp³", radius: "133 pm", bonds: "Forms one sigma bond, and is a committed electron-taker."},
+            { name: 'Xenon', symbol: 'Xe', number: 54, group: 'noble-gas', funFact: "A noble gas that can form compounds with other elements, which is rare for its kind. It's a bit of a rebel.", aufbau: "[Kr] 5s² 4d¹⁰ 5p⁶", ionization: "12.13 eV", affinity: "0.0 eV", hybridization: "sp³", radius: "108 pm", bonds: "Doesn't form many bonds, but when it does, it's a big deal."},
+            // Row 6
+            { name: 'Cesium', symbol: 'Cs', number: 55, group: 'alkali-metal', funFact: "The most reactive alkali metal. It's an explosive show-off.", aufbau: "[Xe] 6s¹", ionization: "3.89 eV", affinity: "0.47 eV", hybridization: "Ionic", radius: "265 pm", bonds: "Gives up its electron in a flash, literally."},
+            { name: 'Barium', symbol: 'Ba', number: 56, group: 'alkaline-earth-metal', funFact: "Used in paints and glass, but is also a bit toxic. A mixed bag.", aufbau: "[Xe] 6s²", ionization: "5.21 eV", affinity: "0.14 eV", hybridization: "sp", radius: "222 pm", bonds: "Forms two sigma bonds and is a reliable partner."},
+            { name: 'Lanthanum', symbol: 'La', number: 57, group: 'lanthanide', funFact: "The first of the lanthanides, it's a soft, silvery-white metal that's a bit of a mystery.", aufbau: "[Xe] 6s² 5d¹", ionization: "5.58 eV", affinity: "0.55 eV", hybridization: "Complex", radius: "195 pm", bonds: "A versatile element with many bonding possibilities."},
+            { name: 'Hafnium', symbol: 'Hf', number: 72, group: 'transition-metal', funFact: "Named after the Latin word for Copenhagen. A bit of a globetrotter.", aufbau: "[Xe] 6s² 4f¹⁴ 5d²", ionization: "6.82 eV", affinity: "0.12 eV", hybridization: "Complex", radius: "159 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Tantalum', symbol: 'Ta', number: 73, group: 'transition-metal', funFact: "Highly resistant to corrosion, often used in surgical implants. It's a real 'survivor' element.", aufbau: "[Xe] 6s² 4f¹⁴ 5d³", ionization: "7.89 eV", affinity: "0.32 eV", hybridization: "Complex", radius: "146 pm", bonds: "Forms multiple bonds and is very stable."},
+            { name: 'Tungsten', symbol: 'W', number: 74, group: 'transition-metal', funFact: "Has the highest melting point of all metals. It's a bit of a hothead.", aufbau: "[Xe] 6s² 4f¹⁴ 5d⁴", ionization: "7.98 eV", affinity: "0.82 eV", hybridization: "Complex", radius: "139 pm", bonds: "Forms incredibly strong and durable bonds."},
+            { name: 'Rhenium', symbol: 'Re', number: 75, group: 'transition-metal', funFact: "One of the densest and rarest elements. A bit of a heavy-hitter.", aufbau: "[Xe] 6s² 4f¹⁴ 5d⁵", ionization: "7.88 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "137 pm", bonds: "Forms strong bonds and is a key component of many alloys."},
+            { name: 'Osmium', symbol: 'Os', number: 76, group: 'transition-metal', funFact: "The densest element, but it's also very brittle. It's a bit of a glass cannon.", aufbau: "[Xe] 6s² 4f¹⁴ 5d⁶", ionization: "8.7 eV", affinity: "1.1 eV", hybridization: "Complex", radius: "135 pm", bonds: "Forms strong bonds, but is very sensitive to heat."},
+            { name: 'Iridium', symbol: 'Ir', number: 77, group: 'transition-metal', funFact: "Extremely resistant to corrosion. It's a real 'forever' kind of element.", aufbau: "[Xe] 6s² 4f¹⁴ 5d⁷", ionization: "9.0 eV", affinity: "1.5 eV", hybridization: "Complex", radius: "136 pm", bonds: "Forms very strong, durable bonds."},
+            { name: 'Platinum', symbol: 'Pt', number: 78, group: 'transition-metal', funFact: "A rare and valuable metal that's used in jewelry and catalytic converters. It's a bit of a fancy-pants.", aufbau: "[Xe] 6s¹ 4f¹⁴ 5d⁹", ionization: "9.0 eV", affinity: "2.13 eV", hybridization: "Complex", radius: "139 pm", bonds: "Forms strong, stable bonds that can withstand a lot of heat."},
+            { name: 'Gold', symbol: 'Au', number: 79, group: 'transition-metal', funFact: "A valuable metal that's a symbol of wealth and power. It's a bit of a narcissist.", aufbau: "[Xe] 6s¹ 4f¹⁴ 5d¹⁰", ionization: "9.2 eV", affinity: "2.31 eV", hybridization: "Complex", radius: "144 pm", bonds: "A bit of a loner, but when it does bond, it's a big deal."},
+            { name: 'Mercury', symbol: 'Hg', number: 80, group: 'transition-metal', funFact: "The only liquid metal at room temperature. It's a bit of a wild child.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹⁰", ionization: "10.4 eV", affinity: "-0.5 eV", hybridization: "Complex", radius: "157 pm", bonds: "Forms a lot of different bonds, but a bit of a loner."},
+            { name: 'Thallium', symbol: 'Tl', number: 81, group: 'post-transition-metal', funFact: "A very toxic heavy metal. It's not a good friend to have.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹⁰ 6p¹", ionization: "6.1 eV", affinity: "0.2 eV", hybridization: "sp", radius: "170 pm", bonds: "Forms one bond, but a bit of a bad partner."},
+            { name: 'Lead', symbol: 'Pb', number: 82, group: 'post-transition-metal', funFact: "A heavy metal that's been used for centuries, but is also very toxic. It's a bit of a relic.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹⁰ 6p²", ionization: "7.4 eV", affinity: "0.36 eV", hybridization: "sp³", radius: "154 pm", bonds: "Forms two bonds, but a bit of a loner."},
+            { name: 'Bismuth', symbol: 'Bi', number: 83, group: 'post-transition-metal', funFact: "Used in cosmetics and stomach remedies. It's a bit of a beauty queen and a health nut.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹⁰ 6p³", ionization: "7.3 eV", affinity: "0.94 eV", hybridization: "sp³", radius: "155 pm", bonds: "Forms three bonds, but a bit of a loner."},
+            { name: 'Polonium', symbol: 'Po', number: 84, group: 'post-transition-metal', funFact: "A very radioactive element. It's a bit of a hothead.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹⁰ 6p⁴", ionization: "8.4 eV", affinity: "1.9 eV", hybridization: "sp³", radius: "167 pm", bonds: "Forms two sigma bonds and has two lone pairs."},
+            { name: 'Astatine', symbol: 'At', number: 85, group: 'halogen', funFact: "The rarest naturally occurring element. It's a total recluse, and very hard to find.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹⁰ 6p⁵", ionization: "9.3 eV", affinity: "2.8 eV", hybridization: "sp³", radius: "145 pm", bonds: "Forms one sigma bond, and is a committed electron-taker."},
+            { name: 'Radon', symbol: 'Rn', number: 86, group: 'noble-gas', funFact: "A very radioactive noble gas that's found in basements. It's a bit of a party crasher.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹⁰ 6p⁶", ionization: "10.7 eV", affinity: "-1.0 eV", hybridization: "None", radius: "120 pm", bonds: "No bonds. Not interested in forming any connections."},
+            // Row 7
+            { name: 'Francium', symbol: 'Fr', number: 87, group: 'alkali-metal', funFact: "The most reactive and least stable of the alkali metals. It's a complete drama queen.", aufbau: "[Rn] 7s¹", ionization: "3.9 eV", affinity: "0.48 eV", hybridization: "Ionic", radius: "270 pm", bonds: "Gives up its electron in a heartbeat, literally."},
+            { name: 'Radium', symbol: 'Ra', number: 88, group: 'alkaline-earth-metal', funFact: "A very radioactive alkaline earth metal. It's a bit of a hothead.", aufbau: "[Rn] 7s²", ionization: "5.3 eV", affinity: "0.1 eV", hybridization: "sp", radius: "221 pm", bonds: "Forms two sigma bonds and is a reliable partner."},
+            { name: 'Actinium', symbol: 'Ac', number: 89, group: 'actinide', funFact: "The first of the actinides, it's a very radioactive and unstable element.", aufbau: "[Rn] 7s² 6d¹", ionization: "5.17 eV", affinity: "0.4 eV", hybridization: "Complex", radius: "195 pm", bonds: "A versatile element with many bonding possibilities."},
+            { name: 'Rutherfordium', symbol: 'Rf', number: 104, group: 'transition-metal', funFact: "Named after Ernest Rutherford. It's a bit of a show-off, but a respected one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d²", ionization: "6.5 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "157 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Dubnium', symbol: 'Db', number: 105, group: 'transition-metal', funFact: "Named after Dubna, a Russian research center. It's a bit of a lab creation.", aufbau: "[Rn] 7s² 5f¹⁴ 6d³", ionization: "6.9 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "141 pm", bonds: "A very unstable element, but a reliable one."},
+            { name: 'Seaborgium', symbol: 'Sg', number: 106, group: 'transition-metal', funFact: "Named after Glenn T. Seaborg. It's a bit of a genius, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d⁴", ionization: "7.1 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "135 pm", bonds: "Forms strong bonds, but is very sensitive to heat."},
+            { name: 'Bohrium', symbol: 'Bh', number: 107, group: 'transition-metal', funFact: "Named after Niels Bohr. It's a bit of a classic, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d⁵", ionization: "7.5 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "128 pm", bonds: "Forms strong, durable bonds."},
+            { name: 'Hassium', symbol: 'Hs', number: 108, group: 'transition-metal', funFact: "Named after the German state of Hesse. It's a bit of a homebody, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d⁶", ionization: "7.7 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "126 pm", bonds: "Forms strong bonds, but is very sensitive to heat."},
+            { name: 'Meitnerium', symbol: 'Mt', number: 109, group: 'transition-metal', funFact: "Named after Lise Meitner. It's a bit of a feminist icon, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d⁷", ionization: "8.0 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "125 pm", bonds: "Forms strong, durable bonds."},
+            { name: 'Darmstadtium', symbol: 'Ds', number: 110, group: 'transition-metal', funFact: "Named after the German city of Darmstadt. It's a bit of a city slicker, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d⁸", ionization: "8.5 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "124 pm", bonds: "Forms strong, stable bonds."},
+            { name: 'Roentgenium', symbol: 'Rg', number: 111, group: 'transition-metal', funFact: "Named after Wilhelm Röntgen. It's a bit of a medical marvel, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d⁹", ionization: "9.0 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "121 pm", bonds: "Forms strong bonds, but is very sensitive to heat."},
+            { name: 'Copernicium', symbol: 'Cn', number: 112, group: 'transition-metal', funFact: "Named after Nicolaus Copernicus. It's a bit of a stargazer, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d¹⁰", ionization: "10.0 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "145 pm", bonds: "Forms strong, durable bonds."},
+            { name: 'Nihonium', symbol: 'Nh', number: 113, group: 'post-transition-metal', funFact: "Named after 'Nihon', the Japanese word for Japan. It's a bit of a nationalist, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d¹⁰ 7p¹", ionization: "7.0 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "170 pm", bonds: "Forms strong bonds, but is very sensitive to heat."},
+            { name: 'Flerovium', symbol: 'Fl', number: 114, group: 'post-transition-metal', funFact: "Named after the Flerov Laboratory of Nuclear Reactions. It's a bit of a lab creation.", aufbau: "[Rn] 7s² 5f¹⁴ 6d¹⁰ 7p²", ionization: "7.0 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "185 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Moscovium', symbol: 'Mc', number: 115, group: 'post-transition-metal', funFact: "Named after Moscow. It's a bit of a city slicker, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d¹⁰ 7p³", ionization: "8.0 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "170 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Livermorium', symbol: 'Lv', number: 116, group: 'post-transition-metal', funFact: "Named after the Lawrence Livermore National Laboratory. It's a bit of a lab creation.", aufbau: "[Rn] 7s² 5f¹⁴ 6d¹⁰ 7p⁴", ionization: "8.0 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "175 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Tennessine', symbol: 'Ts', number: 117, group: 'halogen', funFact: "Named after the state of Tennessee. It's a bit of a country boy, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d¹⁰ 7p⁵", ionization: "8.5 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "157 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Oganesson', symbol: 'Og', number: 118, group: 'noble-gas', funFact: "The heaviest known element. It's a bit of a heavyweight champion, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 6d¹⁰ 7p⁶", ionization: "10.0 eV", affinity: "0.0 eV", hybridization: "None", radius: "145 pm", bonds: "No bonds. Not interested in forming any connections."},
+            // Lanthanides
+            { name: 'Cerium', symbol: 'Ce', number: 58, group: 'lanthanide', funFact: "Named after the dwarf planet Ceres. It's a bit of a stargazer, but a very useful one.", aufbau: "[Xe] 6s² 4f¹ 5d¹", ionization: "5.54 eV", affinity: "0.55 eV", hybridization: "Complex", radius: "185 pm", bonds: "A versatile element with many bonding possibilities."},
+            { name: 'Praseodymium', symbol: 'Pr', number: 59, group: 'lanthanide', funFact: "Used in welding goggles and magnets. It's a bit of a tough guy, but a useful one.", aufbau: "[Xe] 6s² 4f³", ionization: "5.47 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "182 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Neodymium', symbol: 'Nd', number: 60, group: 'lanthanide', funFact: "Used in powerful magnets. It's a bit of a show-off, but a useful one.", aufbau: "[Xe] 6s² 4f⁴", ionization: "5.52 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "181 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Promethium', symbol: 'Pm', number: 61, group: 'lanthanide', funFact: "The only radioactive lanthanide. It's a bit of a hothead.", aufbau: "[Xe] 6s² 4f⁵", ionization: "5.55 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "183 pm", bonds: "Forms strong bonds, but is very sensitive to heat."},
+            { name: 'Samarium', symbol: 'Sm', number: 62, group: 'lanthanide', funFact: "Used in magnets and lasers. It's a bit of a show-off, but a useful one.", aufbau: "[Xe] 6s² 4f⁶", ionization: "5.64 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "180 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Europium', symbol: 'Eu', number: 63, group: 'lanthanide', funFact: "Used in television screens and fluorescent lights. It's a bit of a flashy one.", aufbau: "[Xe] 6s² 4f⁷", ionization: "5.67 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "185 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Gadolinium', symbol: 'Gd', number: 64, group: 'lanthanide', funFact: "Used in magnetic resonance imaging (MRI). It's a bit of a health nut.", aufbau: "[Xe] 6s² 4f⁷ 5d¹", ionization: "6.15 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "180 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Terbium', symbol: 'Tb', number: 65, group: 'lanthanide', funFact: "Used in fluorescent lights and lasers. It's a bit of a flashy one.", aufbau: "[Xe] 6s² 4f⁹", ionization: "5.86 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "178 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Dysprosium', symbol: 'Dy', number: 66, group: 'lanthanide', funFact: "Used in magnets and nuclear reactors. It's a bit of a tough guy, but a useful one.", aufbau: "[Xe] 6s² 4f¹⁰", ionization: "5.9 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "177 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Holmium', symbol: 'Ho', number: 67, group: 'lanthanide', funFact: "Used in lasers and magnets. It's a bit of a show-off, but a useful one.", aufbau: "[Xe] 6s² 4f¹¹", ionization: "6.0 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "176 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Erbium', symbol: 'Er', number: 68, group: 'lanthanide', funFact: "Used in fiber optics and lasers. It's a bit of a fast-paced one.", aufbau: "[Xe] 6s² 4f¹²", ionization: "6.1 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "176 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Thulium', symbol: 'Tm', number: 69, group: 'lanthanide', funFact: "The least abundant of all the lanthanides. It's a bit of a snob, and very hard to find.", aufbau: "[Xe] 6s² 4f¹³", ionization: "6.2 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "176 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Ytterbium', symbol: 'Yb', number: 70, group: 'lanthanide', funFact: "Used in lasers and magnets. It's a bit of a show-off, but a useful one.", aufbau: "[Xe] 6s² 4f¹⁴", ionization: "6.25 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "177 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            { name: 'Lutetium', symbol: 'Lu', number: 71, group: 'lanthanide', funFact: "The last of the lanthanides, it's a bit of a perfectionist.", aufbau: "[Xe] 6s² 4f¹⁴ 5d¹", ionization: "5.43 eV", affinity: "0.5 eV", hybridization: "Complex", radius: "174 pm", bonds: "Forms strong bonds and is a core component of many alloys."},
+            // Actinides
+            { name: 'Thorium', symbol: 'Th', number: 90, group: 'actinide', funFact: "A radioactive element that's a potential fuel for nuclear reactors. It's a bit of a hothead.", aufbau: "[Rn] 7s² 6d²", ionization: "6.3 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "179 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Protactinium', symbol: 'Pa', number: 91, group: 'actinide', funFact: "A rare and highly radioactive element. It's a bit of a recluse, and very hard to find.", aufbau: "[Rn] 7s² 5f² 6d¹", ionization: "5.89 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "163 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Uranium', symbol: 'U', number: 92, group: 'actinide', funFact: "The fuel for nuclear power and a key component in nuclear weapons. It's a bit of a a dangerous element.", aufbau: "[Rn] 7s² 5f³ 6d¹", ionization: "6.19 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "156 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Neptunium', symbol: 'Np', number: 93, group: 'actinide', funFact: "A radioactive element that's a key component in nuclear weapons. It's a bit of a a dangerous element.", aufbau: "[Rn] 7s² 5f⁴ 6d¹", ionization: "6.26 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "155 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Plutonium', symbol: 'Pu', number: 94, group: 'actinide', funFact: "A radioactive element that's a key component in nuclear weapons. It's a bit of a a dangerous element.", aufbau: "[Rn] 7s² 5f⁶", ionization: "6.06 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "151 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Americium', symbol: 'Am', number: 95, group: 'actinide', funFact: "Used in smoke detectors. It's a bit of a safety nut, but a very unstable one.", aufbau: "[Rn] 7s² 5f⁷", ionization: "5.97 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "173 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Curium', symbol: 'Cm', number: 96, group: 'actinide', funFact: "Named after Marie and Pierre Curie. It's a bit of a genius, but a very unstable one.", aufbau: "[Rn] 7s² 5f⁷ 6d¹", ionization: "5.99 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "169 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Berkelium', symbol: 'Bk', number: 97, group: 'actinide', funFact: "Named after Berkeley, California. It's a bit of a city slicker, but a very unstable one.", aufbau: "[Rn] 7s² 5f⁹", ionization: "6.2 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "167 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Californium', symbol: 'Cf', number: 98, group: 'actinide', funFact: "Named after California. It's a bit of a country boy, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁰", ionization: "6.3 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "166 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Einsteinium', symbol: 'Es', number: 99, group: 'actinide', funFact: "Named after Albert Einstein. It's a bit of a genius, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹¹", ionization: "6.4 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "165 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Fermium', symbol: 'Fm', number: 100, group: 'actinide', funFact: "Named after Enrico Fermi. It's a bit of a genius, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹²", ionization: "6.5 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "167 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Mendelevium', symbol: 'Md', number: 101, group: 'actinide', funFact: "Named after Dmitri Mendeleev. It's a bit of a classic, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹³", ionization: "6.5 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "173 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Nobelium', symbol: 'No', number: 102, group: 'actinide', funFact: "Named after Alfred Nobel. It's a bit of a a dangerous element.", aufbau: "[Rn] 7s² 5f¹⁴", ionization: "6.6 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "176 pm", bonds: "Forms strong bonds, but is very unstable."},
+            { name: 'Lawrencium', symbol: 'Lr', number: 103, group: 'actinide', funFact: "Named after Ernest O. Lawrence. It's a bit of a genius, but a very unstable one.", aufbau: "[Rn] 7s² 5f¹⁴ 7p¹", ionization: "4.9 eV", affinity: "0.0 eV", hybridization: "Complex", radius: "161 pm", bonds: "Forms strong bonds, but is very unstable."},
+        ];
+
+        // Maps element number to its data
+        const elementMap = elementsData.reduce((acc, el) => {
+            acc[el.number] = el;
+            return acc;
+        }, {});
+        
+        // Define groups and their colors
+        const groups = {
+            'alkali-metal': '#FF6347',
+            'alkaline-earth-metal': '#FFD700',
+            'transition-metal': '#1E90FF',
+            'lanthanide': '#32CD32',
+            'actinide': '#BA55D3',
+            'post-transition-metal': '#98FB98',
+            'metalloid': '#8A2BE2',
+            'nonmetal': '#20B2AA',
+            'halogen': '#DA70D6',
+            'noble-gas': '#A9A9A9'
+        };
+
+        const periodicTableLayout = [
+            [1, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2],
+            [3, 4, null, null, null, null, null, null, null, null, null, null, 5, 6, 7, 8, 9, 10],
+            [11, 12, null, null, null, null, null, null, null, null, null, null, 13, 14, 15, 16, 17, 18],
+            [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
+            [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54],
+            [55, 56, 57, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86],
+            [87, 88, 89, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
+        ];
+
+        const lanthanidesLayout = [
+            null, null, null, null, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
+        ];
+
+        const actinidesLayout = [
+            null, null, null, null, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103
+        ];
+        
+        // Function to render the periodic table
+        function renderPeriodicTable() {
+            const tableContainer = document.getElementById('periodicTable');
+            tableContainer.innerHTML = '';
+
+            // Render main table rows
+            periodicTableLayout.forEach(row => {
+                row.forEach(number => {
+                    const element = elementMap[number];
+                    if (element) {
+                        const elementDiv = document.createElement('div');
+                        elementDiv.className = `element`;
+                        elementDiv.style.backgroundColor = groups[element.group];
+                        elementDiv.innerHTML = `
+                            <span class="element-number">${element.number}</span>
+                            <span class="element-symbol">${element.symbol}</span>
+                            <span class="element-name">${element.name}</span>
+                        `;
+                        elementDiv.onclick = () => showElementDetails(element);
+                        tableContainer.appendChild(elementDiv);
+                    } else {
+                        const emptyDiv = document.createElement('div');
+                        tableContainer.appendChild(emptyDiv);
+                    }
+                });
+            });
+
+            // Add lanthanide and actinide series
+            const lanthanideRow = document.createElement('div');
+            lanthanideRow.className = 'sub-table my-3';
+            lanthanidesLayout.forEach(number => {
+                const element = elementMap[number];
+                if (element) {
+                    const elementDiv = document.createElement('div');
+                    elementDiv.className = `element`;
+                    elementDiv.style.backgroundColor = groups[element.group];
+                    elementDiv.innerHTML = `
+                        <span class="element-number">${element.number}</span>
+                        <span class="element-symbol">${element.symbol}</span>
+                        <span class="element-name">${element.name}</span>
+                    `;
+                    elementDiv.onclick = () => showElementDetails(element);
+                    lanthanideRow.appendChild(elementDiv);
+                } else {
+                    const emptyDiv = document.createElement('div');
+                    lanthanideRow.appendChild(emptyDiv);
+                }
+            });
+            tableContainer.appendChild(lanthanideRow);
+
+            const actinideRow = document.createElement('div');
+            actinideRow.className = 'sub-table my-3';
+            actinidesLayout.forEach(number => {
+                const element = elementMap[number];
+                if (element) {
+                    const elementDiv = document.createElement('div');
+                    elementDiv.className = `element`;
+                    elementDiv.style.backgroundColor = groups[element.group];
+                    elementDiv.innerHTML = `
+                        <span class="element-number">${element.number}</span>
+                        <span class="element-symbol">${element.symbol}</span>
+                        <span class="element-name">${element.name}</span>
+                    `;
+                    elementDiv.onclick = () => showElementDetails(element);
+                    actinideRow.appendChild(elementDiv);
+                } else {
+                    const emptyDiv = document.createElement('div');
+                    actinideRow.appendChild(emptyDiv);
+                }
+            });
+            tableContainer.appendChild(actinideRow);
+        }
+        
+        // Function to show element details in a modal
+        function showElementDetails(element) {
+            const modalTitle = document.getElementById('elementModalLabel');
+            const modalDetails = document.getElementById('elementDetails');
+            
+            modalTitle.innerHTML = `${element.name} (${element.symbol})`;
+            modalDetails.innerHTML = `
+                <p><strong>Fun Fact:</strong> ${element.funFact}</p>
+                <p><strong>Aufbau Principle:</strong> ${element.aufbau}</p>
+                <p><strong>Ionization Potential:</strong> ${element.ionization}</p>
+                <p><strong>Electron Affinity:</strong> ${element.affinity}</p>
+                <p><strong>Hybridization:</strong> ${element.hybridization}</p>
+                <p><strong>Atomic Radius:</strong> ${element.radius}</p>
+                <p><strong>Bonds:</strong> ${element.bonds}</p>
+            `;
+            
+            const elementModal = new bootstrap.Modal(document.getElementById('elementModal'));
+            elementModal.show();
+            updateThreeJSAtom(element);
+        }
+
+        // Theme switching logic
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const body = document.body;
+            const icon = document.querySelector('#themeToggle i');
+            if (body.classList.contains('theme-black')) {
+                body.classList.remove('theme-black');
+                body.classList.add('theme-red');
+                icon.className = 'bi bi-sun-fill';
+            } else {
+                body.classList.remove('theme-red');
+                body.classList.add('theme-black');
+                icon.className = 'bi bi-moon-fill';
+            }
+        });
+        
+        // Three.js 3D Atom Animation
+        let scene, camera, renderer, atom, atomHeader;
+
+        // Function to get period from atomic number
+        function getPeriod(atomicNumber) {
+            if (atomicNumber <= 2) return 1;
+            if (atomicNumber <= 10) return 2;
+            if (atomicNumber <= 18) return 3;
+            if (atomicNumber <= 36) return 4;
+            if (atomicNumber <= 54) return 5;
+            if (atomicNumber <= 86) return 6;
+            return 7;
+        }
+
+        function initThreeJS() {
+            atomHeader = document.getElementById('atom-header');
+            const container = document.getElementById('atom-container');
+            
+            // Scene
+            scene = new THREE.Scene();
+            
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+
+            // Responsive resize
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+            
+            // Add a light
+            const light = new THREE.PointLight(0xffffff, 1, 100);
+            light.position.set(5, 5, 5);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0x404040, 5));
+            
+            // Mouse controls for camera rotation
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+            
+            container.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+            
+            container.addEventListener('mousemove', (e) => {
+                if (isDragging && atom) {
+                    const deltaMove = {
+                        x: e.clientX - previousMousePosition.x,
+                        y: e.clientY - previousMousePosition.y
+                    };
+                    atom.rotation.y += deltaMove.x * 0.01;
+                    atom.rotation.x += deltaMove.y * 0.01;
+                    previousMousePosition = { x: e.clientX, y: e.clientY };
+                }
+            });
+
+            // Initial atom
+            createAtom(null);
+            animate();
+        }
+
+        function createAtom(element) {
+            // Remove previous atom if it exists
+            if (atom) {
+                scene.remove(atom);
+                atom = null;
+            }
+
+            // If no element is selected, show a default message
+            if (!element) {
+                atomHeader.innerText = "Select an Element...";
+                return;
+            }
+
+            atomHeader.innerText = `3D Atom of ${element.name}`;
+            
+            // Create a group for the new atom
+            atom = new THREE.Group();
+            
+            // Nucleus
+            const nucleusGeometry = new THREE.SphereGeometry(0.5, 32, 32);
+            const nucleusMaterial = new THREE.MeshPhongMaterial({ color: groups[element.group] || 0xffffff });
+            const nucleus = new THREE.Mesh(nucleusGeometry, nucleusMaterial);
+            atom.add(nucleus);
+
+            // Atom Label
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            const texture = new THREE.CanvasTexture(canvas);
+            
+            canvas.width = 256;
+            canvas.height = 128;
+            context.font = 'Bold 80px Arial';
+            context.fillStyle = 'white';
+            context.textAlign = 'center';
+            context.fillText(element.symbol, 128, 90);
+            texture.needsUpdate = true;
+
+            const spriteMaterial = new THREE.SpriteMaterial({ map: texture, transparent: true, blending: THREE.AdditiveBlending });
+            const sprite = new THREE.Sprite(spriteMaterial);
+            sprite.scale.set(3, 1.5, 1);
+            nucleus.add(sprite);
+
+            // Get number of orbits and electrons per orbit
+            const period = getPeriod(element.number);
+            const electrons = element.number;
+            let electronsPerOrbit = [];
+            if (period >= 1) electronsPerOrbit.push(Math.min(electrons, 2));
+            if (period >= 2) electronsPerOrbit.push(Math.min(electrons - 2, 8));
+            if (period >= 3) electronsPerOrbit.push(Math.min(electrons - 10, 8)); // Simplified for this visualization
+            if (period >= 4) electronsPerOrbit.push(Math.min(electrons - 18, 18)); // Simplified
+            if (period >= 5) electronsPerOrbit.push(Math.min(electrons - 36, 18)); // Simplified
+            if (period >= 6) electronsPerOrbit.push(Math.min(electrons - 54, 32)); // Simplified
+            if (period >= 7) electronsPerOrbit.push(Math.min(electrons - 86, 32)); // Simplified
+
+            // Create orbits and electrons
+            for (let i = 0; i < period; i++) {
+                const radius = 1 + i * 0.75;
+                const numElectrons = electronsPerOrbit[i] || 0;
+                
+                if (numElectrons > 0) {
+                    const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.5 });
+                    const orbitGeometry = new THREE.RingGeometry(radius, radius + 0.02, 64);
+                    const orbit = new THREE.LineLoop(orbitGeometry, orbitMaterial);
+                    
+                    // Rotate orbits to be on different planes
+                    orbit.rotation.x = Math.random() * Math.PI;
+                    orbit.rotation.y = Math.random() * Math.PI;
+                    atom.add(orbit);
+
+                    for (let j = 0; j < numElectrons; j++) {
+                        const electronGeometry = new THREE.SphereGeometry(0.08, 16, 16);
+                        const electronMaterial = new THREE.MeshPhongMaterial({ color: 0xffff00 });
+                        const electron = new THREE.Mesh(electronGeometry, electronMaterial);
+                        
+                        // Position electrons on the orbit at even intervals
+                        const angle = (j / numElectrons) * Math.PI * 2;
+                        electron.position.x = radius * Math.cos(angle);
+                        electron.position.y = radius * Math.sin(angle);
+                        
+                        // Attach to the orbit's rotation
+                        const electronGroup = new THREE.Group();
+                        electronGroup.add(electron);
+                        electronGroup.rotationSpeed = (Math.random() * 0.02 + 0.01) * (Math.random() > 0.5 ? 1 : -1);
+                        electronGroup.position.set(0, 0, 0); // Position at the center of the orbit
+                        
+                        orbit.add(electronGroup); // Add electrons to the orbit's rotation
+                    }
+                }
+            }
+
+            // Add the new atom to the scene
+            scene.add(atom);
+        }
+
+        function updateThreeJSAtom(element) {
+            createAtom(element);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (atom) {
+                // Rotate the entire atom for a cool effect
+                atom.rotation.y += 0.002;
+                
+                // Rotate each electron group individually
+                atom.traverse(function(child) {
+                    if (child.rotationSpeed) {
+                        child.rotation.z += child.rotationSpeed;
+                    }
+                });
+            }
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function() {
+            renderPeriodicTable();
+            initThreeJS();
+        };
+    </script>
+</body>
+</html>
